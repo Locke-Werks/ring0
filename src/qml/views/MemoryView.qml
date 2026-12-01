@@ -110,8 +110,10 @@ Item {
                 Layout.fillHeight: true
                 hue: view.hue
                 title: "physical  ·  commit outlined  ·  last 5 min"
-                Sparkline { anchors.fill: parent; anchors.margins: 1; anchors.topMargin: 4; metric: "mem"; samples: 300; color: view.hue; maxValue: 100; lineWidth: 2 }
-                Sparkline { anchors.fill: parent; anchors.margins: 1; anchors.topMargin: 4; metric: "commit"; samples: 300; color: view.hue2; maxValue: 100; fill: false; lineWidth: 1.25; opacity: 0.8 }
+                Sparkline { anchors.fill: parent; anchors.margins: 1; anchors.topMargin: 4; metric: "mem"; samples: 300; color: view.hue; maxValue: 100; lineWidth: 2; id: memLine }
+                Sparkline { anchors.fill: parent; anchors.margins: 1; anchors.topMargin: 4; metric: "commit"; samples: 300; color: view.hue2; maxValue: 100; fill: false; lineWidth: 1.25; opacity: 0.8; id: commitLine }
+                PeakTag { id: memTag; source: memLine }
+                PeakTag { source: commitLine; other: memTag }
             }
 
             // Answers the first question anyone asks on this view.

@@ -22,7 +22,7 @@ Panel {
     property real extraLevel: -1     // 0..1 drives a small meter beside `extra`; -1 hides it
     property real minScale: 1048576  // auto-scale floor, bytes/s
     property bool bits: false        // show rates as bits/s (network) instead of bytes/s
-    property bool peakTags: false    // label each trace's highest visible point
+    property bool peakTags: true     // label each trace's highest visible point
     function fmt(v) { return bits ? Theme.bitrate(v) : Theme.rate(v) }
     // Axis ticks share the unit of the scale's top, so one graph never mixes KB and MB.
     function tick(v) {

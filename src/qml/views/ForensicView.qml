@@ -227,7 +227,9 @@ Item {
                         color: tile.modelData.c
                         maxValue: tile.modelData.max
                         minScale: tile.modelData.k === "mem" ? 64 * 1048576 : 1024
+                        id: procLine
                     }
+                    PeakTag { source: procLine; fmt: tile.modelData.fmt }
                     Text { x: 10; y: 8; text: tile.modelData.l; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
                     Text {
                         anchors.right: parent.right; anchors.rightMargin: 10; y: 7

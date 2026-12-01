@@ -115,13 +115,16 @@ Item {
                                 hue: view.hue
                                 heat: (gpu.g.total || 0) / 100
                                 title: "utilisation  ·  vram outlined  ·  last 2 min"
-                                Sparkline { anchors.fill: parent; anchors.margins: 1; metric: "gpu:" + gpu.index; samples: 120; color: view.hue; maxValue: 100; lineWidth: 2 }
+                                Sparkline { anchors.fill: parent; anchors.margins: 1; metric: "gpu:" + gpu.index; samples: 120; color: view.hue; maxValue: 100; lineWidth: 2; id: gpuLine }
                                 Sparkline {
                                     anchors.fill: parent; anchors.margins: 1
                                     metric: "vram:" + gpu.index; samples: 120
                                     color: view.vramHue; fill: false; lineWidth: 1.25
                                     maxValue: Math.max(1, gpu.g.dedicatedTotal || 1)
+                                    id: vramLine
                                 }
+                                PeakTag { id: gpuTag; source: gpuLine }
+                                PeakTag { source: vramLine; other: gpuTag; fmt: (v) => Theme.bytes(v) }
                             }
 
                             // One lane per engine: which part of the chip is working.
@@ -176,7 +179,9 @@ Item {
                                                 samples: 60; color: view.hue; maxValue: 100
                                                 opacity: 0.35 + 0.65 * Math.min(1, lane.pct / 30)
                                                 Behavior on opacity { NumberAnimation { duration: 400 } }
+                                                id: laneLine
                                             }
+                                            PeakTag { source: laneLine }
                                             Text { x: 9; y: 5; text: (lane.e.name || "").toLowerCase(); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
                                             Text {
                                                 anchors.right: parent.right; anchors.rightMargin: 9; y: 5

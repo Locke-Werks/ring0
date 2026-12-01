@@ -126,8 +126,10 @@ Item {
                 hue: view.hue
                 heat: SnapshotBridge.cpuTotal / 100
                 title: "total  ·  kernel beneath  ·  last 2 min"
-                Sparkline { anchors.fill: parent; anchors.margins: 1; metric: "cpu";  samples: 120; color: view.hue; maxValue: 100; lineWidth: 2 }
-                Sparkline { anchors.fill: parent; anchors.margins: 1; metric: "cpuk"; samples: 120; color: view.kernelHue; maxValue: 100; lineWidth: 1 }
+                Sparkline { anchors.fill: parent; anchors.margins: 1; metric: "cpu";  samples: 120; color: view.hue; maxValue: 100; lineWidth: 2; id: cpuTotal }
+                Sparkline { anchors.fill: parent; anchors.margins: 1; metric: "cpuk"; samples: 120; color: view.kernelHue; maxValue: 100; lineWidth: 1; id: cpuKernel }
+                PeakTag { id: cpuTag; source: cpuTotal }
+                PeakTag { source: cpuKernel; other: cpuTag }
             }
         }
 
@@ -241,6 +243,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 1
                         anchors.topMargin: 28
+                        id: coreLine
                         metric: "core:" + cell.index
                         samples: 60
                         color: view.hue
@@ -250,12 +253,15 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 1
                         anchors.topMargin: 28
+                        id: coreKLine
                         metric: "corek:" + cell.index
                         samples: 60
                         color: view.kernelHue
                         maxValue: 100
                         lineWidth: 1
                     }
+                    PeakTag { id: coreTag; source: coreLine }
+                    PeakTag { source: coreKLine; other: coreTag }
                     Text {
                         // Effective clock, shown only when the CPU reports one.
                         readonly property real mhz: SnapshotBridge.seq >= 0 ? SnapshotBridge.coreClockMhz(cell.index) : -1
