@@ -116,6 +116,10 @@ Item {
                     Layout.preferredHeight: body.implicitHeight + 32
                     hue: view.shade(index)
                     heat: view.vramTotal > 0 ? (p.vram || 0) / view.vramTotal * 2 : 0
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: if (card.p.pid) ProcessMenus.open({ pid: card.p.pid, name: card.p.name || "" })
+                    }
 
                     ColumnLayout {
                         id: body

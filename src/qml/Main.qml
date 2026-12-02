@@ -101,6 +101,12 @@ Window {
         }
     }
 
+    ProcessMenu {
+        anchors.fill: parent
+        hue: Theme.views[win.view].hue
+        onInspect: (pid, info) => { forensic.inspect(pid, info); win.view = 6 }
+    }
+
     Toast { id: toast }
     Connections {
         target: ProcessActions

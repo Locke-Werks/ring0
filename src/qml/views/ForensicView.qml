@@ -89,6 +89,10 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: idCol.implicitHeight + 32
             hue: view.hue
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: ProcessMenus.open({ pid: view.pid, name: view.name(), path: view.d.path || view.info.path || "", cmd: view.d.commandLine || view.info.commandLine || "" })
+            }
             ColumnLayout {
                 id: idCol
                 anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
@@ -122,6 +126,17 @@ Item {
                     }
                     Item { Layout.fillWidth: true }
                     Text { visible: view.loading; text: "inspecting…"; color: Theme.faint; font.family: Theme.font; font.pixelSize: 12 }
+                    Rectangle {
+                        Layout.preferredHeight: 24
+                        Layout.preferredWidth: endLbl.implicitWidth + 22
+                        radius: 12
+                        color: endHover.hovered ? Theme.accent : "transparent"
+                        border.color: Theme.accent
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Text { id: endLbl; anchors.centerIn: parent; text: "end process…"; color: endHover.hovered ? "#ffffff" : Theme.text; font.family: Theme.font; font.pixelSize: 12 }
+                        HoverHandler { id: endHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: ProcessMenus.askEnd(view.pid, view.name()) }
+                    }
                 }
                 Text {
                     Layout.fillWidth: true

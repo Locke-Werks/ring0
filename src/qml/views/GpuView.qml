@@ -246,6 +246,9 @@ Item {
                                     required property int index
                                     required property string name
                                     required property string path
+                                    required property int pid
+                                    required property string commandLine
+                                    required property bool suspended
                                     required property double gpu
                                     required property double vram
                                     readonly property real metric: topPanel.byVram ? vram : gpu
@@ -254,6 +257,11 @@ Item {
                                     visible: index < Math.floor(topList.height / 32) && (topPanel.byVram ? vram > 0 : gpu >= 0.1)
                                     width: topList.width
                                     height: visible ? 30 : 0
+                                    // Right-click opens the shared process menu, same as the process list.
+                                    TapHandler {
+                                        acceptedButtons: Qt.RightButton
+                                        onTapped: ProcessMenus.open({ pid: tr.pid, name: tr.name, path: tr.path, cmd: tr.commandLine, suspended: tr.suspended })
+                                    }
                                     Image {
                                         id: ico
                                         width: 16; height: 16

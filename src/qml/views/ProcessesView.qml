@@ -251,13 +251,7 @@ Item {
                     acceptedButtons: Qt.RightButton
                     onTapped: {
                         view.selectedPid = row.pid
-                        menu.pid = row.pid
-                        menu.path = row.path
-                        menu.name = row.name
-                        menu.cmd = row.commandLine
-                        menu.suspended = row.suspended
-                        menu.priority = ProcessActions.priority(row.pid)
-                        menu.popup()
+                        ProcessMenus.open({ pid: row.pid, name: row.name, path: row.path, cmd: row.commandLine, suspended: row.suspended })
                     }
                 }
             }
@@ -273,95 +267,4 @@ Item {
         }
     }
 
-    Menu {
-        id: menu
-        property int pid: -1
-        property string path
-        property string name
-        property string cmd
-        property bool suspended
-        property int priority: -1
-
-        background: Rectangle { implicitWidth: 220; color: Theme.surface2; border.color: Theme.line; radius: Theme.radius }
-        enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 120 } }
-        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 90 } }
-        delegate: MenuItem {
-            id: mi
-            contentItem: Text {
-                text: mi.text
-                color: mi.enabled ? (mi.highlighted ? "#ffffff" : Theme.text) : Theme.faint
-                font.family: Theme.font
-                font.pixelSize: 13
-                leftPadding: 6
-            }
-            background: Rectangle { color: mi.highlighted ? Qt.rgba(view.hue.r, view.hue.g, view.hue.b, 0.35) : "transparent"; radius: 4 }
-        }
-
-        MenuItem { text: menu.suspended ? "resume" : "suspend"; onTriggered: menu.suspended ? ProcessActions.resume(menu.pid) : ProcessActions.suspend(menu.pid) }
-        MenuItem { text: "end process…"; onTriggered: confirmEnd.ask(menu.pid, menu.name) }
-        MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.line } }
-        Menu {
-            title: "priority"
-            background: Rectangle { implicitWidth: 180; color: Theme.surface2; border.color: Theme.line; radius: Theme.radius }
-            Repeater {
-                model: ["idle", "below normal", "normal", "above normal", "high", "realtime"]
-                delegate: MenuItem {
-                    required property int index
-                    required property string modelData
-                    text: (menu.priority === index ? "•  " : "    ") + modelData
-                    onTriggered: ProcessActions.setPriority(menu.pid, index)
-                }
-            }
-        }
-        MenuItem { text: "restrict to one core"; onTriggered: ProcessActions.singleCore(menu.pid) }
-        MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.line } }
-        MenuItem { text: "open file location"; enabled: menu.path !== ""; onTriggered: ProcessActions.openLocation(menu.path) }
-        MenuItem { text: "copy pid"; onTriggered: ProcessActions.copyText(String(menu.pid)) }
-        MenuItem { text: "inspect"; onTriggered: view.inspect(menu.pid, { name: menu.name, path: menu.path, commandLine: menu.cmd }) }
-    }
-
-
-    // Ending a process is irreversible, so it always takes an explicit second click.
-    Rectangle {
-        id: confirmEnd
-        property int pid: -1
-        property string name: ""
-        function ask(p, n) { pid = p; name = n; visible = true }
-        visible: false
-        anchors.centerIn: parent
-        width: 420; height: 150
-        radius: Theme.radius
-        color: Theme.surface2
-        border.color: Theme.accent
-        z: 100
-        Column {
-            anchors.fill: parent
-            anchors.margins: 18
-            spacing: 18
-            Text {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                text: "end " + confirmEnd.name + " (pid " + confirmEnd.pid + ")? unsaved work in it is lost."
-                color: Theme.text
-                font.family: Theme.font
-                font.pixelSize: 14
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 10
-                Rectangle {
-                    width: 96; height: 32; radius: 16
-                    color: "transparent"; border.color: Theme.faint
-                    Text { anchors.centerIn: parent; text: "cancel"; color: Theme.text; font.family: Theme.font; font.pixelSize: 13 }
-                    TapHandler { onTapped: confirmEnd.visible = false }
-                }
-                Rectangle {
-                    width: 96; height: 32; radius: 16
-                    color: Theme.accent
-                    Text { anchors.centerIn: parent; text: "end it"; color: "#ffffff"; font.family: Theme.font; font.pixelSize: 13 }
-                    TapHandler { onTapped: { ProcessActions.terminate(confirmEnd.pid); confirmEnd.visible = false } }
-                }
-            }
-        }
-    }
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(ring0 VERSION 0.6.1 LANGUAGES CXX)
+project(ring0 VERSION 0.7.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -33,7 +33,7 @@ target_link_libraries(ring0 PRIVATE ring0_core Qt6::Core Qt6::Gui Qt6::Quick Qt6
 
 file(GLOB RING0_QML RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS
     src/qml/*.qml src/qml/views/*.qml)
-set_source_files_properties(src/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(src/qml/Theme.qml src/qml/ProcessMenus.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ring0
     URI Ring0
     VERSION 1.0
