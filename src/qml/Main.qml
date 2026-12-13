@@ -19,10 +19,14 @@ Window {
     property string filterText: ""
     property int filterScope: 0   // 0 all, 1 user, 2 system
     function inspectPid(p) { forensic.inspect(p, {}); view = 6 }
+    // Cross-view jumps used by the services, events and tasks views and the process menu.
+    function showService(name) { services.focusService(name); view = 8 }
+    function showEvents(filter) { events.applyFilter(filter); view = 9 }
+    function showTask(path) { tasks.focusTask(path); view = 10 }
 
     Shortcut { sequence: "Ctrl+F"; onActivated: filter.focusInput() }
     Repeater {
-        model: 7
+        model: 9
         delegate: Item {
             required property int index
             Shortcut { sequence: "Ctrl+" + (index + 1); onActivated: win.view = index }
@@ -91,6 +95,9 @@ Window {
                 GpuView {}
                 ForensicView { id: forensic }
                 InferenceView {}
+                ServicesView { id: services }
+                EventsView { id: events }
+                TasksView { id: tasks }
             }
 
             Scrubber {
@@ -105,6 +112,7 @@ Window {
         anchors.fill: parent
         hue: Theme.views[win.view].hue
         onInspect: (pid, info) => { forensic.inspect(pid, info); win.view = 6 }
+        onShowService: name => win.showService(name)
     }
 
     Toast { id: toast }
@@ -112,6 +120,12 @@ Window {
         target: ProcessActions
         function onFailed(action, pid, message) { toast.show(action + (pid > 0 ? " " + pid : "") + " failed: " + message, true) }
         function onSucceeded(action, pid) { if (action !== "open location") toast.show(action + (pid > 0 ? " " + pid : ""), false) }
+    }
+    // Service actions fired from the process menu need a toast outside the services view.
+    Connections {
+        target: ServiceActions
+        enabled: win.view !== 8
+        function onFailed(action, name, message) { toast.show(action + " " + name + " failed: " + message, true) }
     }
     Connections {
         target: CoreControl

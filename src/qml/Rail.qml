@@ -19,9 +19,13 @@ Rectangle {
         () => Theme.rate(SnapshotBridge.diskBps),
         () => Theme.bitrate(SnapshotBridge.netBps),
         () => SnapshotBridge.gpuTotal.toFixed(0) + "%",
+        () => "",
+        () => "",
+        () => "",
+        () => "",
         () => ""
     ]
-    readonly property var metrics: ["", "cpu", "mem", "disk", "net", "gpu", ""]
+    readonly property var metrics: ["", "cpu", "mem", "disk", "net", "gpu", "", "", "", "", ""]
 
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.line }
 

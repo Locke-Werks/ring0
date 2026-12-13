@@ -16,7 +16,8 @@
 
 ![ring0 cpu view](assets/screenshot.webp)
 
-Eight views: processes, cpu, memory, disk, network, gpu, forensic, inference. Every graph is a
+Eleven views: processes, cpu, memory, disk, network, gpu, forensic, inference, services,
+events, tasks. Every graph is a
 scene-graph node with its own shaders; history scrolls at one constant speed, keyed
 to sample timestamps rather than to when a sample happened to arrive.
 
@@ -36,6 +37,19 @@ to sample timestamps rather than to when a sample happened to arrive.
   modules with signers, sockets, folded thread stacks, and plain findings (unsigned
   images or modules, binaries in user-writable folders, system binaries with the
   wrong parent).
+- **Services**: every Win32 service with config, triggers in plain words, dependencies
+  both ways, the busy service inside a shared svchost (thread service tags), 30 days of
+  crash history from the System log, and signature findings. Start, stop with
+  dependents, restart, pause, startup type, recovery actions, delete. Any process that
+  hosts a service gets the same controls in its context menu.
+- **Events**: every enabled channel merged into one stream with a live tail. Repeats
+  fold into one row with a count, known noise is dimmed with the reason, crashes are
+  correlated into stories, and each boot gets a ledger entry. Opens .evtx files from
+  other machines; exports .evtx or JSON.
+- **Tasks**: every scheduled task including hidden ones, the next seven days of runs and
+  the last seven days of results, and persistence findings (unsigned or user-writable
+  actions, encoded PowerShell, LOLBins). Run, end, enable, edit triggers, create,
+  import and export XML. Turns on the Task Scheduler history log if it is off.
 
 ## What it changes
 
