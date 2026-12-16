@@ -33,11 +33,7 @@ public:
 
     Element OnRender() override
     {
-        rows_.clear();
-        if (const auto snap = st_.history.latest()) rows_ = proc_rows(*snap, sort_, filter_);
-        // Rows re-sort every sample, so the highlight follows the pid.
-        sel_ = have_pid_ ? index_of_pid(rows_, sel_pid_, sel_) : clamp_selection(sel_, rows_.size());
-        remember();
+        refresh();
 
         auto head = [&](const char* label, ProcSort col, int w, bool left) {
             std::string t = label;
@@ -96,6 +92,9 @@ public:
     bool OnEvent(Event e) override
     {
         if (e == Event::Custom) return false;
+        // Keys can arrive in a burst before the next render (a paste, or one SSH
+        // read), so act on the rows the current filter and sort produce now.
+        refresh();
 
         if (filtering_) {
             if (e == Event::Escape || e == Event::Return) { filtering_ = false; return true; }
@@ -132,6 +131,15 @@ private:
         }
         sel_ = 0;
         have_pid_ = false;
+    }
+
+    void refresh()
+    {
+        rows_.clear();
+        if (const auto snap = st_.history.latest()) rows_ = proc_rows(*snap, sort_, filter_);
+        // Rows re-sort every sample, so the highlight follows the pid.
+        sel_ = have_pid_ ? index_of_pid(rows_, sel_pid_, sel_) : clamp_selection(sel_, rows_.size());
+        remember();
     }
 
     void remember()
