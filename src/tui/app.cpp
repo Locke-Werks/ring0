@@ -118,13 +118,22 @@ private:
     {
         return vbox({
                    text("keys") | bold,
+                   text("all views") | dim,
                    text("1-4     switch view"),
-                   text("arrows  move, PgUp/PgDn/Home/End"),
-                   text("s       next sort column"),
-                   text("/       filter, Esc or Enter to leave"),
-                   text("k       end selected process"),
-                   text("?       toggle this help"),
+                   text("?       toggle this help (Esc closes)"),
                    text("q       quit"),
+                   text("processes and services") | dim,
+                   text("arrows  move, PgUp/PgDn/Home/End"),
+                   text("/       filter, Esc or Enter to leave"),
+                   text("processes") | dim,
+                   text("s       next sort column"),
+                   text("k       end selected process"),
+                   text("services") | dim,
+                   text("S       start selected service"),
+                   text("T       stop selected service"),
+                   text("R       restart selected service"),
+                   text("prompts") | dim,
+                   text("y       confirm, any other key cancels"),
                }) |
                border | clear_under;
     }
