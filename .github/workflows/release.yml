@@ -53,6 +53,9 @@ jobs:
           cmake --preset msvc-release -DCMAKE_PREFIX_PATH=C:/Qt/${{ env.QT_VERSION }}/msvc2022_64
           cmake --build --preset msvc-release
 
+      - name: Test terminal front end
+        run: ctest --test-dir out/msvc-release -R "^tui_" --output-on-failure
+
       # cmake --install runs Qt's deploy script, which puts the Qt runtime, QML
       # modules and plugins beside ring0.exe. Everything under stage is the payload.
       # Qt 6.10's deploy step rejects a relative prefix.
