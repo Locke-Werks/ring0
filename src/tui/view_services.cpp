@@ -37,6 +37,11 @@ struct Shared {
     std::string error;
     std::string message;
     bool message_new = false;
+    // Dependents for a pending Stop prompt, looked up by the worker. ask_id
+    // names the prompt they belong to, so a stale answer is never shown.
+    std::uint64_t deps_id = 0;
+    bool deps_ready = false;
+    std::vector<std::wstring> deps;
     std::deque<std::function<void()>> tasks;
 };
 
@@ -154,6 +159,11 @@ private:
             st_.status = sh_->message;
             sh_->message_new = false;
         }
+        if (sh_->deps_ready && sh_->deps_id == ask_id_) {
+            sh_->deps_ready = false;
+            if (st_.pending && st_.pending_prompt == waiting_prompt_)
+                st_.pending_prompt = svc_prompt(SvcOp::Stop, asked_, sh_->deps);
+        }
         if (sh_->loaded && (version_ != sh_->version || filter_ != built_filter_)) {
             rows_ = svc_rows(sh_->cfg, sh_->live, filter_);
             version_ = sh_->version;
@@ -199,10 +209,27 @@ private:
     {
         if (rows_.empty() || sel_ >= rows_.size()) return;
         const SvcRow r = rows_[sel_];
-        std::vector<std::wstring> deps;
-        if (op == SvcOp::Stop) deps = svc::dependents(r.key, true);
-        st_.pending_prompt = svc_prompt(op, r, deps);
         std::shared_ptr<Shared> sh = sh_;
+        st_.pending_prompt = svc_prompt(op, r, {});
+        if (op == SvcOp::Stop) {
+            // Listing dependents is an SCM call, so it runs on the worker and
+            // the prompt is filled in when the answer comes back.
+            st_.pending_prompt += " (checking dependents)";
+            waiting_prompt_ = st_.pending_prompt;
+            asked_ = r;
+            const std::uint64_t id = ++ask_id_;
+            {
+                std::lock_guard lk(sh->m);
+                sh->tasks.push_back([sh, id, key = r.key] {
+                    auto deps = svc::dependents(key, true);
+                    std::lock_guard lk2(sh->m);
+                    sh->deps = std::move(deps);
+                    sh->deps_id = id;
+                    sh->deps_ready = true;
+                });
+            }
+            sh->cv.notify_all();
+        }
         st_.pending = [sh, op, r] {
             auto task = [sh, op, r] {
                 svc::Result res;
@@ -263,6 +290,9 @@ private:
     std::size_t sel_ = 0, top_ = 0;
     std::wstring sel_key_;
     Box box_;
+    std::uint64_t ask_id_ = 0;
+    SvcRow asked_;
+    std::string waiting_prompt_;
 };
 
 } // namespace
