@@ -104,3 +104,40 @@ install(SCRIPT ${ring0_deploy})
 set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION .)
 set(CMAKE_INSTALL_UCRT_LIBRARIES FALSE)
 include(InstallRequiredSystemLibraries)
+
+# ring0-tui: console front end over ring0_core, no Qt. Sources are globbed so
+# views and tests added later never touch this file.
+include(FetchContent)
+set(FTXUI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(FTXUI_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(FTXUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(FTXUI_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(ftxui
+    GIT_REPOSITORY https://github.com/ArthurSonzogni/FTXUI.git
+    GIT_TAG v6.1.9)
+FetchContent_MakeAvailable(ftxui)
+
+file(GLOB RING0_TUI_MODEL_SOURCES CONFIGURE_DEPENDS src/tui/model*.cpp)
+add_library(ring0_tui_model STATIC ${RING0_TUI_MODEL_SOURCES})
+target_include_directories(ring0_tui_model PUBLIC src)
+target_link_libraries(ring0_tui_model PUBLIC ring0_core)
+
+file(GLOB RING0_TUI_SOURCES CONFIGURE_DEPENDS src/tui/*.cpp)
+list(FILTER RING0_TUI_SOURCES EXCLUDE REGEX "/model[^/]*\\.cpp$")
+add_executable(ring0-tui ${RING0_TUI_SOURCES})
+target_include_directories(ring0-tui PRIVATE src src/tui)
+target_link_libraries(ring0-tui PRIVATE ring0_tui_model ftxui::screen ftxui::dom ftxui::component)
+
+file(GLOB RING0_TUI_TESTS CONFIGURE_DEPENDS tests/tui_*_test.cpp)
+foreach(src ${RING0_TUI_TESTS})
+    get_filename_component(stem ${src} NAME_WE)
+    string(REGEX REPLACE "_test$" "" tname ${stem})
+    add_executable(${stem} ${src})
+    target_link_libraries(${stem} PRIVATE ring0_tui_model)
+    add_test(NAME ${tname} COMMAND ${stem})
+endforeach()
+
+if(MSVC)
+    target_compile_options(ring0_tui_model PRIVATE /W4 /WX /permissive- /utf-8 /Zc:__cplusplus)
+    target_compile_options(ring0-tui PRIVATE /W4 /WX /permissive- /utf-8 /Zc:__cplusplus)
+endif()
