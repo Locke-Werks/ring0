@@ -56,6 +56,24 @@ Component make_gpu(AppState& st)
         const int cols = std::clamp(width - 30, 8, 60);
         const Color c = accent(st);
 
+        std::vector<GpuProcRow> top_util = gpu_top(*snap, false, 5);
+        std::vector<GpuProcRow> top_vram = gpu_top(*snap, true, 5);
+        const auto table_h = [](const std::vector<GpuProcRow>& r) { return 1 + std::max<int>(1, static_cast<int>(r.size())); };
+        const int tables = width >= 100 ? std::max(table_h(top_util), table_h(top_vram))
+                                        : table_h(top_util) + table_h(top_vram);
+        // Tab bar, two separators and the status line belong to the app; two
+        // more rows are this view's border.
+        int needed = tables + 4 + 2;
+        for (const Gpu& g : snap->gpus) needed += 5 + static_cast<int>(g.engines.size());
+        // Too tall for the terminal: idle engines collapse to one line so the
+        // VRAM lines and the top lists stay on screen, and the lists drop to
+        // three rows each.
+        const bool compact = needed > Terminal::Size().dimy;
+        if (compact) {
+            if (top_util.size() > 3) top_util.resize(3);
+            if (top_vram.size() > 3) top_vram.resize(3);
+        }
+
         Elements rows;
         for (std::size_t gi = 0; gi < snap->gpus.size(); ++gi) {
             const Gpu& g = snap->gpus[gi];
@@ -66,10 +84,14 @@ Component make_gpu(AppState& st)
                 head.push_back(text(buf));
             }
             rows.push_back(hbox(std::move(head)));
-            for (const GpuEngine& e : g.engines) {
+            EngineView ev;
+            if (compact) ev = busy_engines(g.engines);
+            else ev.shown = g.engines;
+            for (const GpuEngine& e : ev.shown) {
                 rows.push_back(hbox({text(fit(utf8(e.name), 14)) | size(WIDTH, EQUAL, 15) | dim,
                                      bar(e.pct, cols, c), text(" " + pct(e.pct))}));
             }
+            if (ev.idle > 0) rows.push_back(text("+" + std::to_string(ev.idle) + " idle engines") | dim);
             rows.push_back(mem_line("dedicated ", g.dedicated_used, g.dedicated_total));
             rows.push_back(mem_line("shared    ", g.shared_used, g.shared_total));
 
@@ -83,8 +105,8 @@ Component make_gpu(AppState& st)
             rows.push_back(separator());
         }
 
-        const Element by_util = proc_table("Top by utilisation", gpu_top(*snap, false, 5), false);
-        const Element by_vram = proc_table("Top by VRAM", gpu_top(*snap, true, 5), true);
+        const Element by_util = proc_table("Top by utilisation", top_util, false);
+        const Element by_vram = proc_table("Top by VRAM", top_vram, true);
         if (width >= 100)
             rows.push_back(hbox({by_util, text("  "), by_vram}));
         else {

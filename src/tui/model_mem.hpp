@@ -30,6 +30,14 @@ struct GpuProcRow {
 // nothing to show are kept only if they rank; an empty process list gives {}.
 std::vector<GpuProcRow> gpu_top(const Snapshot& s, bool by_vram, std::size_t n);
 
+// Engines worth a row when the screen is short: every engine at 0.5% or more,
+// plus the 3D engine always. `idle` counts the rest, shown as one summary line.
+struct EngineView {
+    std::vector<GpuEngine> shown;
+    std::size_t idle = 0;
+};
+EngineView busy_engines(const std::vector<GpuEngine>& engines);
+
 // One float per snapshot, oldest first, for sparklines.
 std::vector<float> series(const std::vector<SnapshotPtr>& h,
                           std::function<float(const Snapshot&)> f);

@@ -46,4 +46,15 @@ std::vector<float> series(const std::vector<SnapshotPtr>& h,
     return out;
 }
 
+EngineView busy_engines(const std::vector<GpuEngine>& engines)
+{
+    EngineView v;
+    for (const GpuEngine& e : engines) {
+        // A NaN pct fails the comparison and counts as idle.
+        if (e.name == L"3D" || e.pct >= 0.5f) v.shown.push_back(e);
+        else ++v.idle;
+    }
+    return v;
+}
+
 } // namespace ring0::tui

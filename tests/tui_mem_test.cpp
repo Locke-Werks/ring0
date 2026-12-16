@@ -74,6 +74,18 @@ int main()
         check(series({}, [](const Snapshot&) { return 1.f; }).empty(), "series empty");
     }
 
+    {
+        const std::vector<GpuEngine> e = {
+            {L"3D", 0.f}, {L"Copy", 0.4f}, {L"VideoDecode", 12.f}, {L"Compute_0", std::nanf("")}, {L"Copy", 0.5f},
+        };
+        const EngineView v = busy_engines(e);
+        check(v.shown.size() == 3 && v.shown[0].name == L"3D" && v.shown[1].name == L"VideoDecode" &&
+                  v.shown[2].pct == 0.5f,
+              "busy_engines keeps 3D and busy ones");
+        check(v.idle == 2, "busy_engines counts idle, NaN as idle");
+        check(busy_engines({}).shown.empty() && busy_engines({}).idle == 0, "busy_engines empty");
+    }
+
     if (failures == 0) std::printf("tui_mem ok\n");
     return failures == 0 ? 0 : 1;
 }
