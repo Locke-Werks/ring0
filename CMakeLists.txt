@@ -141,3 +141,5 @@ if(MSVC)
     target_compile_options(ring0_tui_model PRIVATE /W4 /WX /permissive- /utf-8 /Zc:__cplusplus)
     target_compile_options(ring0-tui PRIVATE /W4 /WX /permissive- /utf-8 /Zc:__cplusplus)
 endif()
+
+install(TARGETS ring0-tui RUNTIME DESTINATION .)

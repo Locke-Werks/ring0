@@ -1,7 +1,7 @@
 # ring0: a GPU-rendered Windows task manager.
 #
 # Payload is the Qt deployment produced by `cmake --install` (windeployqt):
-# ring0.exe plus the Qt runtime beside it.
+# ring0.exe plus the Qt runtime beside it, and ring0-tui.exe, the terminal front end.
 
 [product]
 name         = "ring0"
@@ -48,6 +48,12 @@ name            = "ring0.exe"
 restart_manager = true
 fail            = "ring0 is running. Close it and try again."
 
+[[preflight]]
+type            = "process_not_running"
+name            = "ring0-tui.exe"
+restart_manager = true
+fail            = "ring0-tui is running, possibly in an ssh session. Close it and try again."
+
 [ui]
 license_text = """
 ring0 is free software: you can redistribute it and/or modify it under the
@@ -93,6 +99,11 @@ key        = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution 
 name       = "Debugger"
 value      = '"{InstallDir}\ring0.exe"'
 value_type = "sz"
+
+# Puts ring0-tui on PATH so an ssh session can run it by name. New sessions only.
+[[actions]]
+type  = "path_append"
+value = '{InstallDir}'
 
 [[actions]]
 type   = "shortcut"

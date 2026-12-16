@@ -59,9 +59,10 @@ jobs:
       - name: Stage payload
         run: cmake --install out/msvc-release --prefix "${{ github.workspace }}/stage"
 
-      # Only ring0.exe is ours to sign. Not recursing keeps the signature off the
-      # redistributed Qt runtime; PawnIO's setup is added after this step.
-      - name: Sign ring0.exe
+      # Only ring0.exe and ring0-tui.exe are ours to sign. Not recursing keeps the
+      # signature off the redistributed Qt runtime; PawnIO's setup is added after
+      # this step.
+      - name: Sign ring0.exe and ring0-tui.exe
         uses: azure/trusted-signing-action@v0
         with:
           azure-tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -90,9 +91,11 @@ jobs:
       - name: Verify payload signature
         shell: pwsh
         run: |
-          $sig = Get-AuthenticodeSignature stage/ring0.exe
-          "ring0.exe: $($sig.Status)  $($sig.SignerCertificate.Subject)"
-          if ($sig.Status -ne 'Valid') { throw "ring0.exe is $($sig.Status)" }
+          foreach ($name in 'ring0.exe', 'ring0-tui.exe') {
+            $sig = Get-AuthenticodeSignature "stage/$name"
+            "$name : $($sig.Status)  $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { throw "$name is $($sig.Status)" }
+          }
 
       - name: Fetch Forge
         shell: pwsh
