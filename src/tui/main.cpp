@@ -14,8 +14,9 @@
 #endif
 #include <windows.h>
 
-#include <atomic>
 #include <chrono>
+#include <condition_variable>
+#include <mutex>
 #include <string>
 #include <thread>
 
@@ -39,17 +40,26 @@ int main()
     auto screen = ftxui::ScreenInteractive::Fullscreen();
     auto app = ring0::tui::make_app(state, screen.ExitLoopClosure());
 
-    std::atomic<bool> done{false};
+    // The ticker waits on a condition variable so quitting wakes it at once
+    // instead of after up to a second. It posts only under the lock, so once
+    // `running` is cleared nothing touches the screen again; PostEvent itself
+    // goes through FTXUI's thread-safe task queue.
+    std::mutex m;
+    std::condition_variable cv;
+    bool running = true;
     std::thread ticker([&] {
-        while (!done) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        std::unique_lock lk(m);
+        while (!cv.wait_for(lk, std::chrono::seconds(1), [&] { return !running; }))
             screen.PostEvent(ftxui::Event::Custom);
-        }
     });
 
     screen.Loop(app);
 
-    done = true;
+    {
+        std::lock_guard lk(m);
+        running = false;
+    }
+    cv.notify_all();
     ticker.join();
     return 0;
 }
