@@ -18,6 +18,7 @@ ProcSort next(ProcSort s);
 
 struct ProcRow {
     std::uint32_t pid = 0;
+    std::uint64_t create_time = 0;  // 100ns since 1601, tells a reused pid apart
     std::string name;
     float cpu = 0, gpu = 0, disk_bps = 0, net_bps = 0;
     std::uint64_t mem = 0;  // private_bytes
@@ -34,5 +35,9 @@ std::size_t clamp_selection(std::size_t sel, std::size_t rows);
 std::size_t index_of_pid(const std::vector<ProcRow>& rows, std::uint32_t pid, std::size_t fallback);
 
 std::string end_prompt(const ProcRow& r);
+
+// True when pid is in the snapshot and was created at create_time, i.e. it is
+// still the process the user confirmed and not a later one reusing the pid.
+bool same_process(const Snapshot& s, std::uint32_t pid, std::uint64_t create_time);
 
 } // namespace ring0::tui

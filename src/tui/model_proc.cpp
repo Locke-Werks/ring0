@@ -41,6 +41,7 @@ std::vector<ProcRow> proc_rows(const Snapshot& s, ProcSort sort, std::string_vie
     for (const Process& p : s.processes) {
         ProcRow r;
         r.pid = p.pid;
+        r.create_time = p.create_time;
         r.name = utf8(p.image_name);
         if (!needle.empty() && lower(r.name).find(needle) == std::string::npos) continue;
         r.cpu = p.cpu_pct;
@@ -86,6 +87,13 @@ std::size_t index_of_pid(const std::vector<ProcRow>& rows, std::uint32_t pid, st
 std::string end_prompt(const ProcRow& r)
 {
     return "End " + r.name + " (pid " + std::to_string(r.pid) + ")? y/n";
+}
+
+bool same_process(const Snapshot& s, std::uint32_t pid, std::uint64_t create_time)
+{
+    for (const Process& p : s.processes)
+        if (p.pid == pid) return p.create_time == create_time;
+    return false;
 }
 
 } // namespace ring0::tui

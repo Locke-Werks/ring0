@@ -65,6 +65,17 @@ int main()
     missing.name = "x.exe";
     check(end_prompt(missing) == "End x.exe (pid 42)? y/n", "end_prompt_for_missing_pid");
 
+    {
+        Snapshot t;
+        Process p = proc(42, L"x.exe", 0);
+        p.create_time = 1000;
+        t.processes.push_back(p);
+        check(same_process(t, 42, 1000), "same_process matches pid and create time");
+        check(!same_process(t, 42, 999), "same_process rejects reused pid");
+        check(!same_process(t, 43, 1000), "same_process rejects exited pid");
+        check(proc_rows(t, ProcSort::Pid, "")[0].create_time == 1000, "proc_rows carries create time");
+    }
+
     check(next(ProcSort::Pid) == ProcSort::Cpu, "next wraps");
     check(next(ProcSort::Cpu) == ProcSort::Memory, "next steps");
 

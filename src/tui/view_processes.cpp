@@ -9,7 +9,17 @@
 #include "tui/model.hpp"
 #include "tui/model_proc.hpp"
 
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#undef RGB  // wingdi macro shadows ftxui::Color::RGB
+
 #include <algorithm>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -25,6 +35,23 @@ std::string rpad(const std::string& s, int w)
 {
     const int n = static_cast<int>(s.size());
     return n >= w ? s : std::string(static_cast<std::size_t>(w - n), ' ') + s;
+}
+
+// The sample can be a second old. When the live creation time is readable it
+// must still match; when it is not, the sample check alone decides.
+bool still_live(const ProcRow& row)
+{
+    if (row.create_time == 0) return true;
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, row.pid);
+    if (!h) return GetLastError() != ERROR_INVALID_PARAMETER;  // no such pid
+    FILETIME created{}, exited{}, kernel{}, user{};
+    const BOOL ok = GetProcessTimes(h, &created, &exited, &kernel, &user);
+    DWORD code = 0;
+    const bool running = GetExitCodeProcess(h, &code) && code == STILL_ACTIVE;
+    CloseHandle(h);
+    if (!ok) return running;
+    const std::uint64_t ct = (static_cast<std::uint64_t>(created.dwHighDateTime) << 32) | created.dwLowDateTime;
+    return running && ct == row.create_time;
 }
 
 class Processes : public ComponentBase {
@@ -155,6 +182,14 @@ private:
         AppState* st = &st_;
         st_.pending_prompt = end_prompt(row);
         st_.pending = [st, row] {
+            // The prompt can sit open indefinitely. terminate_process takes only a
+            // pid, so confirm right before the call that the pid still names the
+            // process the user saw, both in the latest sample and live.
+            const auto snap = st->history.latest();
+            if (!snap || !same_process(*snap, row.pid, row.create_time) || !still_live(row)) {
+                st->status = row.name + " already exited";
+                return;
+            }
             const auto r = terminate_process(row.pid);
             st->status = r ? "ended " + row.name : utf8(r.error());
         };
