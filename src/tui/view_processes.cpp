@@ -35,7 +35,9 @@ public:
     {
         rows_.clear();
         if (const auto snap = st_.history.latest()) rows_ = proc_rows(*snap, sort_, filter_);
-        sel_ = clamp_selection(sel_, rows_.size());
+        // Rows re-sort every sample, so the highlight follows the pid.
+        sel_ = have_pid_ ? index_of_pid(rows_, sel_pid_, sel_) : clamp_selection(sel_, rows_.size());
+        remember();
 
         auto head = [&](const char* label, ProcSort col, int w, bool left) {
             std::string t = label;
@@ -98,7 +100,7 @@ public:
         if (filtering_) {
             if (e == Event::Escape || e == Event::Return) { filtering_ = false; return true; }
             if (e == Event::Backspace) { pop_char(); return true; }
-            if (e.is_character()) { filter_ += e.character(); sel_ = 0; return true; }
+            if (e.is_character()) { filter_ += e.character(); sel_ = 0; have_pid_ = false; return true; }
             // Navigation keys still work while typing; everything else is swallowed.
         } else {
             if (e == Event::Character('/')) { filtering_ = true; return true; }
@@ -108,12 +110,12 @@ public:
 
         const std::size_t n = rows_.size();
         const std::size_t page = static_cast<std::size_t>(std::max(1, box_.y_max - box_.y_min + 1));
-        if (e == Event::ArrowDown) { sel_ = clamp_selection(sel_ + 1, n); return true; }
-        if (e == Event::ArrowUp)   { sel_ = sel_ > 0 ? sel_ - 1 : 0; return true; }
-        if (e == Event::PageDown)  { sel_ = clamp_selection(sel_ + page, n); return true; }
-        if (e == Event::PageUp)    { sel_ = sel_ > page ? sel_ - page : 0; return true; }
-        if (e == Event::Home)      { sel_ = 0; return true; }
-        if (e == Event::End)       { sel_ = clamp_selection(n, n); return true; }
+        if (e == Event::ArrowDown) { sel_ = clamp_selection(sel_ + 1, n); remember(); return true; }
+        if (e == Event::ArrowUp)   { sel_ = sel_ > 0 ? sel_ - 1 : 0; remember(); return true; }
+        if (e == Event::PageDown)  { sel_ = clamp_selection(sel_ + page, n); remember(); return true; }
+        if (e == Event::PageUp)    { sel_ = sel_ > page ? sel_ - page : 0; remember(); return true; }
+        if (e == Event::Home)      { sel_ = 0; remember(); return true; }
+        if (e == Event::End)       { sel_ = clamp_selection(n, n); remember(); return true; }
         return filtering_;
     }
 
@@ -129,12 +131,19 @@ private:
             if ((c & 0xC0) != 0x80) break;
         }
         sel_ = 0;
+        have_pid_ = false;
+    }
+
+    void remember()
+    {
+        have_pid_ = !rows_.empty();
+        if (have_pid_) sel_pid_ = rows_[sel_].pid;
     }
 
     void ask_end()
     {
         if (rows_.empty()) return;
-        const ProcRow row = rows_[clamp_selection(sel_, rows_.size())];
+        const ProcRow row = rows_[index_of_pid(rows_, sel_pid_, sel_)];
         AppState* st = &st_;
         st_.pending_prompt = end_prompt(row);
         st_.pending = [st, row] {
@@ -148,6 +157,8 @@ private:
     std::string filter_;
     bool filtering_ = false;
     std::size_t sel_ = 0;
+    std::uint32_t sel_pid_ = 0;
+    bool have_pid_ = false;
     std::vector<ProcRow> rows_;
     Box box_;
 };

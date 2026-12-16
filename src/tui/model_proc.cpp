@@ -76,6 +76,13 @@ std::size_t clamp_selection(std::size_t sel, std::size_t rows)
     return std::min(sel, rows - 1);
 }
 
+std::size_t index_of_pid(const std::vector<ProcRow>& rows, std::uint32_t pid, std::size_t fallback)
+{
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        if (rows[i].pid == pid) return i;
+    return clamp_selection(fallback, rows.size());
+}
+
 std::string end_prompt(const ProcRow& r)
 {
     return "End " + r.name + " (pid " + std::to_string(r.pid) + ")? y/n";

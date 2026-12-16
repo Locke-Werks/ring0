@@ -52,6 +52,14 @@ int main()
     check(clamp_selection(7, 3) == 2, "selection_clamps past end");
     check(clamp_selection(1, 3) == 1, "selection_clamps in range");
 
+    {
+        const auto r = proc_rows(s, ProcSort::Pid, "");
+        check(index_of_pid(r, 30, 0) == 2, "index_of_pid finds pid");
+        check(index_of_pid(r, 99, 1) == 1, "index_of_pid falls back to index");
+        check(index_of_pid(r, 99, 9) == 2, "index_of_pid clamps fallback");
+        check(index_of_pid({}, 10, 3) == 0, "index_of_pid empty");
+    }
+
     ProcRow missing;
     missing.pid = 42;
     missing.name = "x.exe";

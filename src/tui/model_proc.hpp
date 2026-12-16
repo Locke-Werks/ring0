@@ -30,6 +30,9 @@ std::vector<ProcRow> proc_rows(const Snapshot& s, ProcSort sort, std::string_vie
 // 0 when there are no rows, else min(sel, rows - 1).
 std::size_t clamp_selection(std::size_t sel, std::size_t rows);
 
+// Index of the row holding pid, else min(fallback, rows - 1), else 0 when empty.
+std::size_t index_of_pid(const std::vector<ProcRow>& rows, std::uint32_t pid, std::size_t fallback);
+
 std::string end_prompt(const ProcRow& r);
 
 } // namespace ring0::tui
