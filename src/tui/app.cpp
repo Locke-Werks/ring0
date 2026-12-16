@@ -88,12 +88,14 @@ public:
     {
         if (st_.pending) {
             if (e == Event::Custom) return false;
-            if (e == Event::Character('y')) {
+            // Mouse tracking is on, so over SSH a stray move, wheel tick or
+            // terminal report must not dismiss the prompt. Only y, n and Esc count.
+            if (e == Event::Character('y') || e == Event::Character('Y')) {
                 auto act = std::move(*st_.pending);
                 st_.pending.reset();
                 st_.pending_prompt.clear();
                 act();
-            } else {
+            } else if (e == Event::Character('n') || e == Event::Character('N') || e == Event::Escape) {
                 st_.pending.reset();
                 st_.pending_prompt.clear();
             }
@@ -133,14 +135,14 @@ private:
                    text("T       stop selected service"),
                    text("R       restart selected service"),
                    text("prompts") | dim,
-                   text("y       confirm, any other key cancels"),
+                   text("y       confirm, n or Esc cancels"),
                }) |
                border | clear_under;
     }
 
     Element prompt_box() const
     {
-        return vbox({text(st_.pending_prompt) | bold, text("y to confirm, any other key cancels") | dim}) |
+        return vbox({text(st_.pending_prompt) | bold, text("y to confirm, n or Esc to cancel") | dim}) |
                border | clear_under | color(accent(st_));
     }
 
