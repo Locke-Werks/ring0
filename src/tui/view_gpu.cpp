@@ -18,7 +18,11 @@ namespace {
 
 Element bar(float pct_value, int cols, Color c)
 {
-    const int filled = std::clamp(static_cast<int>(pct_value / 100.f * static_cast<float>(cols) + 0.5f), 0, cols);
+    // Clamp in float before the cast: casting NaN or an out-of-range value to int is UB.
+    float f = pct_value / 100.f * static_cast<float>(cols) + 0.5f;
+    if (!(f > 0.f)) f = 0.f;
+    if (f > static_cast<float>(cols)) f = static_cast<float>(cols);
+    const int filled = static_cast<int>(f);
     std::string on, off;
     for (int i = 0; i < filled; ++i) on += "\xe2\x96\x88";
     for (int i = filled; i < cols; ++i) off += "\xe2\x96\x91";
