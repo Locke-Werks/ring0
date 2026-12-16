@@ -262,6 +262,8 @@ Item {
                 onClicked: view.applyFilter({})
             }
             ListView {
+                id: eventsViewScroll1
+                SmoothWheel { flick: eventsViewScroll1 }
                 Layout.fillWidth: true
                 Layout.preferredHeight: 26
                 orientation: ListView.Horizontal
@@ -334,6 +336,7 @@ Item {
                     Layout.fillHeight: true
                     hue: view.hue
                     ListView {
+                        SmoothWheel { flick: list }
                         id: list
                         anchors.fill: parent
                         anchors.margins: 6
@@ -441,6 +444,7 @@ Item {
                     hue: view.hue
                     visible: view.sel !== null
                     Flickable {
+                        SmoothWheel { flick: detFlick }
                         id: detFlick
                         anchors.fill: parent
                         anchors.margins: 14
@@ -576,6 +580,7 @@ Item {
             Panel {
                 hue: view.hue
                 ListView {
+                    SmoothWheel { flick: crashList }
                     id: crashList
                     anchors.fill: parent
                     anchors.margins: 10
@@ -673,6 +678,7 @@ Item {
             Panel {
                 hue: view.hue
                 ListView {
+                    SmoothWheel { flick: bootList }
                     id: bootList
                     anchors.fill: parent
                     anchors.margins: 10

@@ -236,6 +236,7 @@ Item {
                     color: Theme.faint; font.family: Theme.font; font.pixelSize: 13
                 }
                 ListView {
+                    SmoothWheel { flick: list }
                     id: list
                     anchors.fill: parent
                     anchors.margins: 6
@@ -305,6 +306,7 @@ Item {
                 }
 
                 Flickable {
+                    SmoothWheel { flick: detailFlick }
                     id: detailFlick
                     visible: !!view.selected
                     anchors.fill: parent

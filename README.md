@@ -16,8 +16,8 @@
 
 ![ring0 cpu view](assets/screenshot.webp)
 
-Eleven views: processes, cpu, memory, disk, network, gpu, forensic, inference, services,
-events, tasks. Every graph is a
+Fourteen views: processes, cpu, memory, disk, network, gpu, forensic, inference, services,
+events, tasks, devices, disks, power. Every graph is a
 scene-graph node with its own shaders; history scrolls at one constant speed, keyed
 to sample timestamps rather than to when a sample happened to arrive.
 
@@ -50,6 +50,18 @@ to sample timestamps rather than to when a sample happened to arrive.
   the last seven days of results, and persistence findings (unsigned or user-writable
   actions, encoded PowerShell, LOLBins). Run, end, enable, edit triggers, create,
   import and export XML. Turns on the Task Scheduler history log if it is off.
+- **Devices**: the device tree by connection or by class, disconnected devices, problem
+  codes in plain words, every property, resources, the driver stack with filters and
+  signed driver files, live arrival and removal. Enable, disable, uninstall, update from
+  an INF, roll back, and clean the driver store.
+- **Disks**: every disk's layout, hidden and recovery partitions, health and wear
+  counters. Create, format, delete, shrink, extend, letters and mount paths, online,
+  offline, initialize, convert MBR/GPT, clean, and VHD(X) create, attach and detach.
+  Destructive writes name what they will destroy; the system disk needs its number typed.
+- **Power**: every plan setting including the 148 or so Windows hides, with a toggle to
+  unhide each, AC and DC values, plan create, rename, delete, import and export, power
+  mode, hibernate and fast startup, sleep states, wake timers and wake devices, what
+  last woke the machine, what is keeping it awake, and battery health.
 
 ## What it changes
 

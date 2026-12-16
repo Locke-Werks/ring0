@@ -293,6 +293,8 @@ Item {
 
                 // Modules, problems first.
                 ListView {
+                    id: forensicViewScroll1
+                    SmoothWheel { flick: forensicViewScroll1 }
                     clip: true
                     spacing: 1
                     model: (view.d.modules || []).slice().sort((a, b) => {
@@ -327,6 +329,8 @@ Item {
 
                 // Connections.
                 ListView {
+                    id: forensicViewScroll2
+                    SmoothWheel { flick: forensicViewScroll2 }
                     clip: true
                     spacing: 1
                     model: view.d.connections || []
@@ -355,6 +359,8 @@ Item {
 
                 // Threads, folded by top frame so the hot path is read first.
                 ListView {
+                    id: forensicViewScroll3
+                    SmoothWheel { flick: forensicViewScroll3 }
                     clip: true
                     spacing: 6
                     model: view.threads

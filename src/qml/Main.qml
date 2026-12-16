@@ -98,6 +98,9 @@ Window {
                 ServicesView { id: services }
                 EventsView { id: events }
                 TasksView { id: tasks }
+                DevicesView { onShowService: name => win.showService(name) }
+                DisksView {}
+                PowerView {}
             }
 
             Scrubber {

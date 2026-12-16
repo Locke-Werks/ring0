@@ -25,7 +25,10 @@ QtObject {
         { key: "inference", hue: "#e05ab0" },
         { key: "services",  hue: "#94e2d5" },
         { key: "events",    hue: "#f9e2af" },
-        { key: "tasks",     hue: "#89b4fa" }
+        { key: "tasks",     hue: "#89b4fa" },
+        { key: "devices",   hue: "#eba0ac" },
+        { key: "disks",     hue: "#fab387" },
+        { key: "power",     hue: "#a6e3a1" }
     ]
 
     readonly property string font: "Segoe UI Variable Text"

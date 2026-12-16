@@ -111,6 +111,7 @@ Item {
         }
 
         ListView {
+            SmoothWheel { flick: list }
             id: list
             Layout.fillWidth: true
             Layout.fillHeight: true

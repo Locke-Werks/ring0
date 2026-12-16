@@ -23,9 +23,12 @@ Rectangle {
         () => "",
         () => "",
         () => "",
-        () => ""
+        () => "",
+        () => DeviceModel.problems.length ? DeviceModel.problems.length + " issues" : "",
+        () => DiskModel.count + " disks",
+        () => PowerCap.target > 0 ? PowerCap.target + " W cap" : ""
     ]
-    readonly property var metrics: ["", "cpu", "mem", "disk", "net", "gpu", "", "", "", "", ""]
+    readonly property var metrics: ["", "cpu", "mem", "disk", "net", "gpu", "", "", "", "", "", "", "", ""]
 
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.line }
 

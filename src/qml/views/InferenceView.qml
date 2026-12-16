@@ -27,6 +27,8 @@ Item {
     }
 
     Flickable {
+        id: inferenceViewScroll1
+        SmoothWheel { flick: inferenceViewScroll1 }
         anchors.fill: parent
         contentHeight: column.implicitHeight + 40
         clip: true

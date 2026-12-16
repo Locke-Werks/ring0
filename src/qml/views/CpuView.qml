@@ -208,6 +208,7 @@ Item {
         }
 
         GridView {
+            SmoothWheel { flick: grid }
             id: grid
             Layout.fillWidth: true
             Layout.fillHeight: true

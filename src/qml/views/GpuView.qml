@@ -11,6 +11,8 @@ Item {
     property var gpus: SnapshotBridge.seq >= 0 ? SnapshotBridge.gpus() : []
 
     Flickable {
+        id: gpuViewScroll1
+        SmoothWheel { flick: gpuViewScroll1 }
         anchors.fill: parent
         contentHeight: column.implicitHeight + 40
         clip: true

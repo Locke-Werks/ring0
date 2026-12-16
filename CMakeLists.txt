@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(ring0 VERSION 0.8.0 LANGUAGES CXX)
+project(ring0 VERSION 0.9.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,7 +14,7 @@ add_library(ring0_core STATIC ${RING0_CORE_SOURCES})
 target_include_directories(ring0_core PUBLIC src)
 target_compile_definitions(ring0_core PUBLIC UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(ring0_core PUBLIC
-    ntdll advapi32 iphlpapi pdh psapi wintrust crypt32 dbghelp shell32 ole32 uuid ws2_32 dxgi tdh winhttp powrprof wevtapi taskschd oleaut32)
+    ntdll advapi32 iphlpapi pdh psapi wintrust crypt32 dbghelp shell32 ole32 uuid ws2_32 dxgi tdh winhttp powrprof wevtapi taskschd oleaut32 setupapi wbemuuid virtdisk)
 
 enable_testing()
 add_executable(etw_parse_test tests/etw_parse_test.cpp)
@@ -32,6 +32,11 @@ add_test(NAME task_parse COMMAND task_parse_test)
 add_executable(services_test tests/services_test.cpp)
 target_link_libraries(services_test PRIVATE ring0_core)
 add_test(NAME services COMMAND services_test)
+foreach(t devices disks power)
+    add_executable(${t}_test tests/${t}_test.cpp)
+    target_link_libraries(${t}_test PRIVATE ring0_core)
+    add_test(NAME ${t} COMMAND ${t}_test)
+endforeach()
 
 file(GLOB RING0_APP_SOURCES CONFIGURE_DEPENDS src/app/*.cpp src/gpu/*.cpp)
 # Listing the manifest as a source makes Qt skip generating its own.

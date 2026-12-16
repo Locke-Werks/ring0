@@ -446,6 +446,7 @@ Item {
                 }
 
                 ListView {
+                    SmoothWheel { flick: list }
                     id: list
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -632,6 +633,7 @@ Item {
                 }
 
                 Flickable {
+                    SmoothWheel { flick: detailFlick }
                     id: detailFlick
                     anchors.fill: parent
                     anchors.margins: 16
